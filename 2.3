@@ -1,0 +1,78 @@
+import java.util.*;
+import java.util.stream.*;
+
+class Employee {
+    private int id;
+    private String name;
+    private double salary;
+    private String department;
+
+    public Employee(int id, String name, double salary, String department) {
+        this.id = id;
+        this.name = name;
+        this.salary = salary;
+        this.department = department;
+    }
+
+    public int getId() { return id; }
+    public String getName() { return name; }
+    public double getSalary() { return salary; }
+    public String getDepartment() { return department; }
+
+    @Override
+    public String toString() {
+        return id + " | " + name + " | " + salary + " | " + department;
+    }
+}
+
+public class LambdaStreamDemo {
+    public static void main(String[] args) {
+        List<Employee> employees = Arrays.asList(
+            new Employee(101, "Abhay", 55000, "IT"),
+            new Employee(102, "Priya", 72000, "HR"),
+            new Employee(103, "Raj", 48000, "Finance"),
+            new Employee(104, "Neha", 80000, "IT"),
+            new Employee(105, "Karan", 62000, "Finance")
+        );
+
+        System.out.println("=== All Employees ===");
+        employees.forEach(e -> System.out.println(e));
+
+        System.out.println("\n=== Employees with Salary > 60000 ===");
+        employees.stream()
+                 .filter(e -> e.getSalary() > 60000)
+                 .forEach(System.out::println);
+
+        System.out.println("\n=== Sorted by Salary (Descending) ===");
+        employees.stream()
+                 .sorted((e1, e2) -> Double.compare(e2.getSalary(), e1.getSalary()))
+                 .forEach(System.out::println);
+
+        System.out.println("\n=== Names of IT Department Employees ===");
+        employees.stream()
+                 .filter(e -> e.getDepartment().equalsIgnoreCase("IT"))
+                 .map(Employee::getName)
+                 .forEach(System.out::println);
+
+        System.out.println("\n=== Average Salary ===");
+        double avgSalary = employees.stream()
+                                    .mapToDouble(Employee::getSalary)
+                                    .average()
+                                    .orElse(0);
+        System.out.println("Average Salary: " + avgSalary);
+
+        System.out.println("\n=== Grouped by Department ===");
+        Map<String, List<Employee>> grouped = employees.stream()
+                                                       .collect(Collectors.groupingBy(Employee::getDepartment));
+        grouped.forEach((dept, empList) -> {
+            System.out.println(dept + ":");
+            empList.forEach(System.out::println);
+        });
+
+        System.out.println("\n=== Total Salary by Department ===");
+        Map<String, Double> totalByDept = employees.stream()
+                .collect(Collectors.groupingBy(Employee::getDepartment,
+                        Collectors.summingDouble(Employee::getSalary)));
+        totalByDept.forEach((dept, total) -> System.out.println(dept + " -> " + total));
+    }
+}
